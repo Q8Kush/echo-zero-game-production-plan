@@ -1,7 +1,5 @@
 # Game Design Document
 
-Items marked **[proposal]** are not in the approved brief and need the owner's agreement.
-
 ## Pillars
 1. **Your past is your partner.** The best solutions come from planning around yourself.
 2. **Predictable time.** The same actions always give the same result, so failure is never the game's fault.
@@ -27,7 +25,7 @@ Delivery: terminals, found messages, and dialogue of at most three short lines, 
 ## Abilities
 | Ability | Target values | Introduced |
 | --- | --- | --- |
-| Echo | 6 s recording, 2 active, 3 s hold at the end | See open question 1 |
+| Echo | 6 s recording, 2 active, 3 s hold at the end | World 1, level 4 |
 | Freeze | 2 s, then cooldown; some hazards immune | World 2 |
 | Rewind | 3 s | World 3 |
 | Dash | ~2.5 tiles, cooldown, blocked by solids | World 1 |
@@ -62,7 +60,10 @@ XP and player level, Time Shards (cosmetics only), achievements, daily rewards, 
 ## Monetization
 Rewarded ads (optional), cosmetics, optional premium, future content packs. Nothing sold affects play. No payment or ad provider is connected without the owner's approval.
 
-## Open questions for the owner
-1. **When does Echo first appear?** The brief makes Echo the identity of the game but lists it as World 3's focus. Taken literally, players would not meet it for 20 levels, and many would leave first. **[proposal]** Introduce one echo at World 1 level 4, and keep World 3 as the deep dive with two echoes and Rewind.
-2. **Is there a jump?** The brief lists jump sounds and "jumping where supported", but not a jump ability. **[proposal]** No jump: Dash crosses gaps. It keeps isometric space readable and touch controls to one stick and a few buttons.
-3. **Echo ending.** An echo holds its last position for 3 seconds, then ends. This one number shapes the difficulty of most puzzles, so play the prototype with it in mind.
+## Decided by the owner
+1. Phaser is the engine.
+2. Echo first appears in World 1, level 4. World 3 remains the deep dive with two echoes and Rewind.
+3. There is no jump. Dash crosses gaps. The brief's jump sound and jump tests no longer apply.
+
+## Open
+- **Echo hold time.** Stays at 3 seconds until play feedback says otherwise.

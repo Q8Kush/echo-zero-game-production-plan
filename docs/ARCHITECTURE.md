@@ -12,7 +12,7 @@ devices → input mask → Session → core step(level, state, input) → state 
 
 | Layer | Now | Added later |
 | --- | --- | --- |
-| `core` | movement, echo, plates, doors, replay, hashing | hazards, Freeze, Rewind, Dash, scoring |
+| `core` | movement, echo, plates, doors, hazards, death, replay, hashing | Freeze, Rewind, Dash, scoring |
 | `levels` | JSON, validated on load | 50 levels, star targets |
 | `app` | fixed-step clock, session | screens, progression, saves |
 | `game` | Phaser view | effects, lighting, final art |
@@ -26,7 +26,7 @@ devices → input mask → Session → core step(level, state, input) → state 
 2. The view never writes simulation state.
 3. Anything that affects a result goes through the input mask. If it is not in the input log, it did not happen.
 4. State stays plain data, so `structuredClone` is a full snapshot. Rewind, reconnection and debugging all depend on this.
-5. A gameplay change to a level bumps its `version`. A change to core rules will need a rules version stored with replays before any are kept (Phase 5).
+5. A gameplay change to a level bumps its `version`. A change to what `step` does bumps `RULES_VERSION`. Replays carry both and are refused on a mismatch.
 
 ## Timing
 `FixedStep` turns frame time into whole ticks and gives the view a fraction for interpolation. After a long stall, at most 6 ticks run: the game slows instead of skipping.

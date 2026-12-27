@@ -1,5 +1,5 @@
-import { BODY_HALF, Input, SPEED, SPEED_DIAG, TILE, TILE_SHIFT } from './constants';
-import { tileOf, type Level } from './level';
+import { BODY_HALF, HAZARD_HALF, Input, RESPAWN_TICKS, SPEED, SPEED_DIAG, TILE, TILE_SHIFT } from './constants';
+import { hazardPosition, tileOf, type Level } from './level';
 
 export interface EchoState {
   id: number;
@@ -13,6 +13,10 @@ export interface EchoState {
 export interface SimState {
   tick: number;
   won: boolean;
+  deaths: number;
+  /** Ticks left until ZERO returns; 0 while alive. */
+  dead: number;
+  hazardClock: number;
   x: number;
   y: number;
   /** 0 = screen up, then clockwise in 45 degree steps. */
@@ -26,7 +30,7 @@ export interface SimState {
   doors: boolean[];
 }
 export type SimEvent =
-  | { type: 'recordStart' | 'recordCancel' | 'won' }
+  | { type: 'recordStart' | 'recordCancel' | 'won' | 'death' | 'respawn' }
   | { type: 'echoStart' | 'echoEnd' | 'echoFracture' | 'echoReplaced' | 'echoCancel'; id: number }
   | { type: 'plateDown' | 'plateUp' | 'doorOpen' | 'doorClose'; index: number };
 
@@ -35,7 +39,7 @@ const center = (tile: number) => (tile << TILE_SHIFT) + (TILE >> 1);
 export function createState(level: Level): SimState {
   const { def } = level;
   return {
-    tick: 0, won: false,
+    tick: 0, won: false, deaths: 0, dead: 0, hazardClock: 0,
     x: center(def.start.x), y: center(def.start.y), facing: 4, moving: false,
     prevInput: 0, recording: null, echoes: [], nextEchoId: 1,
     plates: def.plates.map(() => false),
@@ -115,15 +119,53 @@ function commitRecording(level: Level, s: SimState, events: SimEvent[]): void {
   events.push({ type: 'echoStart', id });
 }
 
+function updatePlatesAndDoors(level: Level, s: SimState, events: SimEvent[]): void {
+  const alive = s.dead === 0;
+  level.def.plates.forEach((p, index) => {
+    const on = (x: number, y: number) => tileOf(x) === p.x && tileOf(y) === p.y;
+    const down = (alive && on(s.x, s.y)) || s.echoes.some((e) => on(echoX(e), echoY(e)));
+    if (down !== s.plates[index]) events.push({ type: down ? 'plateDown' : 'plateUp', index });
+    s.plates[index] = down;
+  });
+
+  level.def.doors.forEach((d, index) => {
+    const was = s.doors[index]!;
+    let open = level.doorPlates[index]!.every((p) => s.plates[p]);
+    if (was && !open) {
+      // A door never closes on the living player; echoes do not hold doors.
+      open = d.mode === 'latch' || (alive && bodyOverlapsTile(s.x, s.y, d.x, d.y));
+    }
+    if (open !== was) events.push({ type: open ? 'doorOpen' : 'doorClose', index });
+    s.doors[index] = open;
+  });
+}
+
+/** ZERO is gone for a moment, then returns to the start. Time and hazards keep running; latched doors stay open. */
+function stepDead(level: Level, s: SimState): SimEvent[] {
+  const events: SimEvent[] = [];
+  updatePlatesAndDoors(level, s, events);
+  s.moving = false;
+  if (--s.dead === 0) {
+    s.x = center(level.def.start.x);
+    s.y = center(level.def.start.y);
+    s.facing = 4;
+    events.push({ type: 'respawn' });
+  }
+  s.hazardClock++;
+  s.tick++;
+  return events;
+}
+
 /**
  * Advances exactly one tick, mutating `s`. Order is part of the game rules:
- * commands, player, recording, echoes, plates, doors, fractures, exit.
+ * commands, player, recording, echoes, plates, doors, fractures, hazards, exit.
  */
 export function step(level: Level, s: SimState, input: number): SimEvent[] {
   const events: SimEvent[] = [];
   if (s.won) return events;
   const pressed = input & ~s.prevInput;
   s.prevInput = input;
+  if (s.dead > 0) return stepDead(level, s);
   const rules = level.def.echo;
 
   if (pressed & Input.Cancel) {
@@ -162,23 +204,7 @@ export function step(level: Level, s: SimState, input: number): SimEvent[] {
     return false;
   });
 
-  level.def.plates.forEach((p, index) => {
-    const on = (x: number, y: number) => tileOf(x) === p.x && tileOf(y) === p.y;
-    const down = on(s.x, s.y) || s.echoes.some((e) => on(echoX(e), echoY(e)));
-    if (down !== s.plates[index]) events.push({ type: down ? 'plateDown' : 'plateUp', index });
-    s.plates[index] = down;
-  });
-
-  level.def.doors.forEach((d, index) => {
-    const was = s.doors[index]!;
-    let open = level.doorPlates[index]!.every((p) => s.plates[p]);
-    if (was && !open) {
-      // A door never closes on the living player; echoes do not hold doors.
-      open = d.mode === 'latch' || bodyOverlapsTile(s.x, s.y, d.x, d.y);
-    }
-    if (open !== was) events.push({ type: open ? 'doorOpen' : 'doorClose', index });
-    s.doors[index] = open;
-  });
+  updatePlatesAndDoors(level, s, events);
 
   // An echo whose recorded path is blocked by a now-closed door fractures instead of clipping through.
   s.echoes = s.echoes.filter((e) => {
@@ -187,7 +213,18 @@ export function step(level: Level, s: SimState, input: number): SimEvent[] {
     return !blocked;
   });
 
-  if (tileOf(s.x) === level.def.exit.x && tileOf(s.y) === level.def.exit.y) {
+  s.hazardClock++;
+  const hit = level.hazards.some((h) => {
+    const p = hazardPosition(h, s.hazardClock);
+    return Math.abs(p.x - s.x) < BODY_HALF + HAZARD_HALF && Math.abs(p.y - s.y) < BODY_HALF + HAZARD_HALF;
+  });
+  if (hit) {
+    s.deaths++;
+    s.dead = RESPAWN_TICKS;
+    s.recording = null;
+    s.echoes = [];
+    events.push({ type: 'death' });
+  } else if (tileOf(s.x) === level.def.exit.x && tileOf(s.y) === level.def.exit.y) {
     s.won = true;
     events.push({ type: 'won' });
   }
@@ -201,7 +238,7 @@ export function hashState(s: SimState): number {
   const add = (n: number) => {
     for (let i = 0; i < 4; i++) h = Math.imul(h ^ ((n >>> (i * 8)) & 255), 0x01000193) >>> 0;
   };
-  add(s.tick); add(s.won ? 1 : 0); add(s.x); add(s.y); add(s.facing); add(s.nextEchoId);
+  add(s.tick); add(s.won ? 1 : 0); add(s.deaths); add(s.dead); add(s.hazardClock); add(s.x); add(s.y); add(s.facing); add(s.nextEchoId);
   add(s.recording ? s.recording.xs.length : 0);
   add(s.echoes.length);
   for (const e of s.echoes) { add(e.id); add(e.cursor); add(e.holdLeft); add(echoX(e)); add(echoY(e)); }

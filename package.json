@@ -1,6 +1,6 @@
 {
   "name": "echo-zero",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -13,7 +13,7 @@
     "typecheck": "tsc -p tsconfig.core.json && tsc -p tsconfig.json",
     "test": "vitest run",
     "fixtures": "vite-node scripts/make-fixtures.ts",
-    "test:e2e": "node tests/e2e/poc.e2e.mjs"
+    "test:e2e": "node tests/e2e/game.e2e.mjs"
   },
   "dependencies": {
     "phaser": "^4.3.0"

@@ -1,5 +1,4 @@
 import type { LevelDef } from '../core/level';
-import poc01 from './poc-01.json';
-import poc02 from './poc-02.json';
+import w104 from './w1-04.json';
 
-export const LEVELS = [poc01, poc02] as LevelDef[];
+export const LEVELS = [w104] as LevelDef[];

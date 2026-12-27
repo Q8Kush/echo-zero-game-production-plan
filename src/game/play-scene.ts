@@ -64,6 +64,6 @@ export class PlayScene extends Phaser.Scene {
       const y = Math.sin(a) * r * 0.5;
       o.setPosition(this.view.player.x + Math.cos(a) * r, this.view.player.y + y).setDepth(1e5 + y);
     });
-    this.hud().update(this.session, this.levelIndex);
+    this.hud().update(this.session);
   }
 }

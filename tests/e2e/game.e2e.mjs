@@ -10,7 +10,7 @@ const site = await serve('dist');
 const browser = await chromium.launch();
 const state = (page) => page.evaluate(() => {
   const s = __EZ.scene.session.state;
-  return { x: s.x, y: s.y, tick: s.tick, won: s.won, rec: !!s.recording, echoes: s.echoes.length, plates: s.plates, doors: s.doors, level: __EZ.scene.levelIndex };
+  return { x: s.x, y: s.y, tick: s.tick, won: s.won, rec: !!s.recording, echoes: s.echoes.length, plates: s.plates, doors: s.doors, deaths: s.deaths, dead: s.dead, drone: __EZ.hazardPosition(__EZ.scene.session.level.hazards[0], s.hazardClock).x, droneNext: __EZ.hazardPosition(__EZ.scene.session.level.hazards[0], s.hazardClock + 1).x };
 });
 /** Playthroughs step the page clock themselves, so results do not depend on how busy the machine is. Input events stay real. */
 const run = (page, ms) => page.clock.runFor(ms);
@@ -34,17 +34,24 @@ async function goTo(page, setDir, tx, ty) {
   const s = await state(page);
   throw new Error(`stuck at ${s.x},${s.y} heading to ${tx},${ty}`);
 }
-async function solve(page, setDir, echo, shot) {
-  await goTo(page, setDir, 3, 1);
-  await echo(); await until(page, 'recording', (s) => s.rec);
-  await goTo(page, setDir, 1, 1);
-  await echo(); await until(page, 'echo', (s) => s.echoes === 1);
-  await goTo(page, setDir, 1, 7);
-  if (shot) await page.screenshot({ path: shot });
-  await goTo(page, setDir, 1, 8);
-  await until(page, 'door to open', (s) => s.doors[0]);
-  await goTo(page, setDir, 5, 5); await goTo(page, setDir, 6, 4); await goTo(page, setDir, 11, 4);
+async function solve(page, setDir, echo, shots) {
+  const shot = (name) => page.screenshot({ path: `test-results/${shots}-${name}.png` });
+  const record = async () => { await echo(); await until(page, 'recording', (s) => s.rec); };
+  const release = async () => { const n = (await state(page)).echoes; await echo(); await until(page, 'echo', (s) => s.echoes === n + 1); };
+  await shot('1-start');
+  await goTo(page, setDir, 4, 1);
+  await goTo(page, setDir, 4, 3); await goTo(page, setDir, 9, 3);
+  await goTo(page, setDir, 9, 2); await record();
+  await goTo(page, setDir, 8, 1); await release();
+  await goTo(page, setDir, 12, 2); await shot('2-echo'); await goTo(page, setDir, 13, 4);
+  await until(page, 'second door', (s) => s.doors[1]);
+  await goTo(page, setDir, 11, 5); await goTo(page, setDir, 10, 5); await goTo(page, setDir, 10, 7); await goTo(page, setDir, 12, 9);
+  await until(page, 'drone to pass', (s) => s.drone < 11 * 1024 && s.droneNext < s.drone);
+  await record(); await goTo(page, setDir, 12, 10); await release();
+  await goTo(page, setDir, 11, 9); await shot('3-drone'); await goTo(page, setDir, 7, 9); await goTo(page, setDir, 2, 9);
   await until(page, 'win', (s) => s.won);
+  assert.equal((await state(page)).deaths, 0);
+  await shot('4-win');
   const verdict = await page.evaluate(() => __EZ.verifyReplay(__EZ.scene.session.level, __EZ.scene.session.replay()));
   assert.equal(verdict.ok, true, 'the real run must pass replay verification');
 }
@@ -61,13 +68,13 @@ async function open(options, { query = '', stepped = false } = {}) {
   return page;
 }
 const tests = {
-  async 'browser simulation matches Node and Godot hashes'() {
+  async 'browser simulation matches Node hashes'() {
     const page = await open({});
-    const cases = JSON.parse(readFileSync('poc/fixtures/parity.json', 'utf8'));
+    const cases = JSON.parse(readFileSync('tests/fixtures/parity.json', 'utf8'));
     const got = await page.evaluate((cs) => cs.map((c) => __EZ.hashState(__EZ.simulate(__EZ.compileLevel(c.level), __EZ.decodeInputs(c.inputs)))), cases);
     assert.deepEqual(got, cases.map((c) => c.hashes.at(-1)));
   },
-  async 'desktop: keyboard solves chamber 1, then Next loads chamber 2'() {
+  async 'desktop: keyboard finishes the level, then Enter plays again'() {
     const page = await open({ viewport: { width: 960, height: 540 } }, { stepped: true });
     const held = new Set();
     const setDir = async (v, h) => {
@@ -75,11 +82,11 @@ const tests = {
       for (const k of held) if (!want.has(k)) { await page.keyboard.up(k); held.delete(k); }
       for (const k of want) if (!held.has(k)) { await page.keyboard.down(k); held.add(k); }
     };
-    await solve(page, setDir, () => page.keyboard.press('KeyE'), 'test-results/desktop.png');
-    await page.screenshot({ path: 'test-results/desktop-win.png' });
-    await page.click('[data-r=next]');
+    await solve(page, setDir, () => page.keyboard.press('KeyE'), 'desktop');
+    await page.keyboard.press('Enter');
+    await run(page, 100);
     const s = await state(page);
-    assert.deepEqual([s.level, s.won, s.echoes], [1, false, 0]);
+    assert.deepEqual([s.won, s.echoes, s.x], [false, 0, 2 * 1024 + 512]);
     assert.deepEqual(page.errors, []);
   },
   async 'HUD buttons: echo, cancel, restart, language'() {
@@ -92,7 +99,7 @@ const tests = {
     const moved = await state(page);
     await page.click('[data-r=restart]');
     const s = await state(page);
-    assert.ok(s.tick < moved.tick && s.x === 5 * 1024 + 512, 'restart returns to the start');
+    assert.ok(s.tick < moved.tick && s.x === 2 * 1024 + 512, 'restart returns to the start');
     await page.click('[data-r=lang]');
     assert.equal(await page.evaluate(() => document.documentElement.dir), 'rtl');
     const [title, restart] = await page.evaluate(() => ['title', 'restart'].map((r) => document.querySelector(`[data-r=${r}]`).getBoundingClientRect().x));
@@ -100,7 +107,7 @@ const tests = {
     await page.screenshot({ path: 'test-results/desktop-ar.png' });
     assert.deepEqual(page.errors, []);
   },
-  async 'phone landscape: touch stick and echo button solve chamber 1'() {
+  async 'phone landscape: touch stick and echo button finish the level'() {
     const page = await open({ ...devices['Pixel 7 landscape'], deviceScaleFactor: 1 }, { query: '?lang=ar', stepped: true });
     const cdp = await page.context().newCDPSession(page);
     const ox = 300, oy = 200;
@@ -111,8 +118,42 @@ const tests = {
       if (!down) { await send('touchStart', [{ x: ox, y: oy, id: 1 }]); down = true; }
       await send('touchMove', [{ x: ox + h * 45, y: oy + v * 45, id: 1 }]);
     };
-    await solve(page, setDir, () => page.tap('[data-r=echo]'), 'test-results/phone-ar.png');
+    await solve(page, setDir, () => page.tap('[data-r=echo]'), 'phone-ar');
     assert.deepEqual(page.errors, []);
+  },
+  async 'death: the drone kills, the HUD says so, and ZERO returns to the start'() {
+    const page = await open({ viewport: { width: 960, height: 540 } }, { stepped: true });
+    // Placed beside the drone lane; reaching it on foot is covered by the play-throughs.
+    await page.evaluate(() => { const s = __EZ.scene.session.state; s.doors[1] = true; s.x = 9 * 1024 + 512; s.y = 10 * 1024 + 512; });
+    await until(page, 'death', (s) => s.dead > 0);
+    await run(page, 120);
+    assert.match(await page.textContent('[data-r=hint]'), /Signal lost/);
+    await page.screenshot({ path: 'test-results/death.png' });
+    await until(page, 'respawn', (s) => !s.dead);
+    const s = await state(page);
+    assert.deepEqual([s.deaths, s.x, s.doors[1]], [1, 2 * 1024 + 512, true]);
+    assert.deepEqual(page.errors, []);
+  },
+  async 'every hint fits beside the title and buttons, in both languages and orientations'() {
+    for (const [device, lang] of [['Pixel 7', 'en'], ['Pixel 7 landscape', 'ar'], ['Pixel 7 landscape', 'en'], ['Pixel 7', 'ar']]) {
+      const page = await open({ ...devices[device], deviceScaleFactor: 1 }, { query: `?lang=${lang}` });
+      const bad = await page.evaluate(() => {
+        const box = (r) => document.querySelector(`[data-r=${r}]`).getBoundingClientRect();
+        const hint = document.querySelector('[data-r=hint]'), out = [];
+        for (const text of Object.values(__EZ.HINTS[document.documentElement.lang])) {
+          hint.textContent = text;
+          const h = box('hint');
+          for (const r of ['title', 'restart', 'lang', 'echo', 'cancel']) {
+            const o = box(r);
+            if (h.left < o.right && o.left < h.right && h.top < o.bottom && o.top < h.bottom) out.push(`${r}: ${text}`);
+          }
+          if (h.left < 0 || h.right > innerWidth || h.height > innerHeight / 4) out.push(`size: ${text}`);
+        }
+        return out;
+      });
+      assert.deepEqual(bad, [], `${device} ${lang}`);
+      await page.close();
+    }
   },
   async 'phone portrait: controls stay on screen and do not overlap'() {
     const page = await open(devices['Pixel 7']);

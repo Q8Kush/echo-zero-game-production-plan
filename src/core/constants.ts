@@ -8,6 +8,13 @@ export const BODY_HALF = 307;
 export const SPEED = 76;
 export const SPEED_DIAG = 54;
 
+/** Half-extent of a hazard's lethal square. Slightly smaller than it looks, so near misses favour the player. */
+export const HAZARD_HALF = 280;
+/** Ticks between dying and standing at the start again. */
+export const RESPAWN_TICKS = 40;
+/** Bump whenever step() changes outcomes; replays only verify against the rules they were made with. */
+export const RULES_VERSION = 2;
+
 export const Input = {
   Up: 1, Down: 2, Left: 4, Right: 8,
   Echo: 16, Cancel: 32,

@@ -4,10 +4,10 @@
 | --- | --- | --- |
 | Not tested on any physical device or in Safari | Performance and touch feel are unknown there | Owner's phone now; formal pass every phase |
 | 60 FPS unproven | The test machine has no graphics card | Measure on devices before Phase 3 art |
+| No new player has tried First Echo | The Phase 1 gate is not met: whether it teaches itself and is fun is unknown | Owner and one or two others play it |
+| Death returns to the start | Costs a few seconds of walking in this level; too harsh in longer ones | Checkpoints in Phase 2 |
 | No sound | | Phase 3 |
 | Moving left on the diagonal grid feels different from moving along it | Isometric projection makes screen speed vary by direction | Judge in play, tune in Phase 1 |
-| Win dialog does not move keyboard focus to its buttons | Accessibility | Phase 3 screens |
-| Rules version is not stored with replays | A future rule change would invalidate old replays silently | Before Phase 5 stores any |
 
 ## Risks
 | Risk | Response |

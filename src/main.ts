@@ -2,12 +2,12 @@ import Phaser from 'phaser';
 import { Input } from './core/constants';
 import { hashState } from './core/sim';
 import { simulate, verifyReplay, decodeInputs } from './core/replay';
-import { compileLevel } from './core/level';
+import { compileLevel, hazardPosition } from './core/level';
 import { PlayScene } from './game/play-scene';
 import { InputManager } from './input/input-manager';
 import { LEVELS } from './levels';
 import { Hud } from './ui/hud';
-import type { Lang } from './ui/i18n';
+import { HINTS, type Lang } from './ui/i18n';
 import { attachTouchStick } from './ui/touch-stick';
 
 const params = new URLSearchParams(location.search);
@@ -35,7 +35,6 @@ const hud: Hud = new Hud(document.getElementById('hud')!, {
   echo: () => input.tap(Input.Echo),
   cancel: () => input.tap(Input.Cancel),
   restart: () => scene.restart(),
-  next: () => scene.loadLevel(scene.levelIndex + 1),
   language: () => {},
 }, (params.get('lang') === 'ar' ? 'ar' : 'en') satisfies Lang);
 attachTouchStick(parent, (x, y) => input.setStick(x, y));
@@ -44,5 +43,5 @@ window.addEventListener('keydown', (e) => { if (e.code === 'KeyR' && !e.repeat) 
 
 // Read-only probe for the automated tests; exposes no way to change a result.
 Object.assign(window, {
-  __EZ: { scene, LEVELS, hashState, simulate, verifyReplay, decodeInputs, compileLevel, booted: () => !!scene.session },
+  __EZ: { scene, HINTS, LEVELS, hashState, simulate, verifyReplay, decodeInputs, compileLevel, hazardPosition, booted: () => !!scene.session },
 });

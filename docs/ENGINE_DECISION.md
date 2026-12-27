@@ -1,6 +1,6 @@
 # Engine decision
 
-**Decision: Phaser 4.3.0.** Godot 4.8 is the capable runner-up. Awaiting owner review.
+**Decision: Phaser 4.3.0.** Godot 4.8 is the capable runner-up. **Approved by the owner.**
 
 The deciding factors are the first ten seconds on a phone, and being able to run the same game rules in the browser and on the server.
 
@@ -8,7 +8,7 @@ The deciding factors are the first ten seconds on a phone, and being able to run
 The same playable chamber in both engines, from the same level files, with the same rules: isometric movement, camera, collision, pressure plates, a door, echo recording and replay, keyboard and touch input. Both were exported for the web and measured by the same script.
 
 ## Measurements
-844×390 viewport. Raw data: `poc/results/engine-comparison.json`.
+844×390 viewport. Raw data: `poc/results/engine-comparison.json`. Taken on the Phase 0 build; the Godot version is frozen at those rules.
 
 | | Phaser 4.3 | Godot 4.8 |
 | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 Isometric puzzle, arcade and strategy game for mobile and desktop browsers. *Your past actions become tools for solving your present problems.*
 
-**Status: Phase 0 (foundation).** There are two playable test chambers with prototype art. This is not yet the game. See [PROJECT_STATUS](docs/PROJECT_STATUS.md).
+**Status: Phase 1 (core prototype).** One designed level, First Echo, with prototype art and no sound. This is not yet the game. See [PROJECT_STATUS](docs/PROJECT_STATUS.md).
 
 ```
 npm install
@@ -12,7 +12,7 @@ npm run build
 npm run test:e2e   # real keyboard/touch play-through in Chromium (needs a build and Playwright)
 ```
 
-Controls: WASD/arrows or left thumb to move, E/Space to record and release an echo, Q to cancel, R to restart. Gamepads are mapped but untested on hardware.
+Controls: WASD/arrows or left thumb to move, E/Space to record and release an echo, Q to cancel, R to restart the level. Gamepads are mapped but untested on hardware.
 
 | Path | Contents |
 | --- | --- |
@@ -21,7 +21,7 @@ Controls: WASD/arrows or left thumb to move, E/Space to record and release an ec
 | `src/app` | Fixed-step clock, session, input log |
 | `src/game` | Phaser rendering |
 | `src/input`, `src/ui` | Devices to input mask; HTML HUD, English and Arabic |
-| `poc/godot` | The Godot 4.8 version used for the engine decision. Reference only |
+| `poc/godot` | The Godot 4.8 version used for the engine decision. Reference only, frozen at the Phase 0 rules |
 
 Docs: [GDD](docs/GDD.md) · [Engine decision](docs/ENGINE_DECISION.md) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/TECHNICAL_DECISIONS.md) · [Gameplay systems](docs/GAMEPLAY_SYSTEMS.md) · [Level design](docs/LEVEL_DESIGN.md) · [Multiplayer](docs/MULTIPLAYER.md) · [Security](docs/SECURITY.md) · [Testing](docs/TESTING.md) · [Deployment](docs/DEPLOYMENT.md) · [Assets](docs/ASSETS.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Changelog](docs/CHANGELOG.md)
 

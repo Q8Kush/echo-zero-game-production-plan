@@ -1,8 +1,10 @@
+import { RULES_VERSION } from './constants';
 import type { Level } from './level';
 import { createState, hashState, step, type SimState } from './sim';
 
 /** A full run stored as run-length encoded inputs: [mask, ticks, mask, ticks, ...]. */
 export interface Replay {
+  rulesVersion: number;
   levelId: string;
   levelVersion: number;
   inputs: number[];
@@ -31,11 +33,12 @@ export function simulate(level: Level, perTick: readonly number[]): SimState {
 const MAX_TICKS = 60 * 60 * 30;
 const MAX_MASK = 511;
 
-export type Verdict = { ok: true; ticks: number; hash: number } | { ok: false; reason: string };
+export type Verdict = { ok: true; ticks: number; deaths: number; hash: number } | { ok: false; reason: string };
 
 /** Server-side check: the result is computed from inputs; nothing the client claims is trusted. */
 export function verifyReplay(level: Level, replay: Replay): Verdict {
   const { inputs } = replay;
+  if (replay.rulesVersion !== RULES_VERSION) return { ok: false, reason: 'rules version mismatch' };
   if (replay.levelId !== level.def.id || replay.levelVersion !== level.def.version) return { ok: false, reason: 'level mismatch' };
   if (!Array.isArray(inputs) || inputs.length % 2) return { ok: false, reason: 'malformed inputs' };
   let total = 0;
@@ -50,5 +53,5 @@ export function verifyReplay(level: Level, replay: Replay): Verdict {
   const s = simulate(level, decodeInputs(inputs));
   if (!s.won) return { ok: false, reason: 'exit not reached' };
   if (s.tick !== total) return { ok: false, reason: 'trailing inputs' };
-  return { ok: true, ticks: s.tick, hash: hashState(s) };
+  return { ok: true, ticks: s.tick, deaths: s.deaths, hash: hashState(s) };
 }

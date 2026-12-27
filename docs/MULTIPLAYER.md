@@ -3,7 +3,7 @@
 **Nothing here is playable yet.** The replay format and verifier exist and are tested; there is no server.
 
 ## Asynchronous (Phase 5)
-The client sends `{ levelId, levelVersion, inputs }` and no score. The server runs the same core, computes the time itself, and stores the run. A ghost is that input log played back, so a ghost on the leaderboard is always a real run. `poc-01`'s solution is 355 ticks and stores in well under 1 KB.
+The client sends `{ rulesVersion, levelId, levelVersion, inputs }` and no score. The server runs the same core, computes the time itself, and stores the run. A ghost is that input log played back, so a ghost on the leaderboard is always a real run. `poc-01`'s solution is 355 ticks and stores in well under 1 KB.
 
 ## Live (Phase 6)
 **Format [proposal]:** a race on separate copies of the same level, with the opponent shown as a ghost. Players never collide, so lag cannot change a result.

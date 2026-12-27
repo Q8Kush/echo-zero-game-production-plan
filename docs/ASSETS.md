@@ -2,7 +2,7 @@
 
 | Asset | Source | Licence | Status |
 | --- | --- | --- | --- |
-| All textures | Drawn by `src/game/textures.ts` | Project-owned | **Prototype**, to be replaced |
+| All textures, including the drone | Drawn by `src/game/textures.ts` | Project-owned | **Prototype**, to be replaced |
 | Fonts | The device's own | Not distributed | Final font to be chosen; must cover Arabic |
 | Audio | None | | Not started |
 

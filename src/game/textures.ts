@@ -66,6 +66,23 @@ export function createTextures(scene: Phaser.Scene): void {
     poly(c, diamond(0.5), '#7fb6d6');
     poly(c, diamond(0.24), '#ffffff');
   });
+  // Drone: orange throughout, because orange always means danger.
+  make(scene, 'drone', 64, 52, (c) => {
+    c.shadowColor = '#ff9a3d'; c.shadowBlur = 10 * S;
+    poly(c, [32, 6, 58, 24, 32, 42, 6, 24], '#5a2a12', '#ff9a3d', 2.5);
+    c.shadowBlur = 0;
+    poly(c, [32, 12, 48, 24, 32, 36, 16, 24], '#8f4416');
+    c.fillStyle = '#ffe2c2'; c.beginPath(); c.arc(32, 24, 6.5, 0, 7); c.fill();
+    c.fillStyle = '#ff5a1f'; c.beginPath(); c.arc(32, 24, 3.5, 0, 7); c.fill();
+  });
+  make(scene, 'danger', W, H, (c) => poly(c, diamond(0.6), 'rgba(255,120,40,.38)', '#ff9a3d', 2));
+  make(scene, 'shard', 10, 10, (c) => poly(c, [5, 0, 10, 5, 5, 10, 0, 5], '#ffffff'));
+  make(scene, 'marker', 44, 44, (c) => {
+    c.fillStyle = 'rgba(10,16,32,.8)'; c.strokeStyle = '#fff'; c.lineWidth = 2;
+    c.beginPath(); c.arc(22, 22, 19, 0, 7); c.fill(); c.stroke();
+    // Long and notched: a plain triangle looks the same when turned by 120 degrees.
+    poly(c, [8, 14, 36, 22, 8, 30, 15, 22], '#ffffff');
+  });
   make(scene, 'beam', 40, 120, (c) => {
     const g = c.createLinearGradient(0, 0, 0, 120);
     g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(200,240,255,.55)');

@@ -5,7 +5,7 @@ The game is not and will not be claimed to be cheat-proof.
 | Threat | Defence | State |
 | --- | --- | --- |
 | Invented score | Server re-simulates inputs and ignores claimed results | Verifier built and tested; no server yet |
-| Edited or truncated run, wrong level version, oversized input | Rejected by `verifyReplay` | Tested |
+| Edited or truncated run, wrong level or rules version, oversized input | Rejected by `verifyReplay` | Tested |
 | Bots and superhuman play | Legal inputs cannot be told apart for certain. Flag outliers for review; never auto-ban | Planned |
 | Copying another player's ghost | Reject identical input logs from different accounts | Planned |
 | Reward granted twice | Unique grant ID enforced by the database | Planned |

@@ -1,6 +1,6 @@
 # Project status
 
-**Phase 0: complete, awaiting owner review.** Spending to date: none.
+**Phase 1: built and tested. Gate open until a new player has finished the level unaided.** Spending to date: none.
 
 ## Checklist
 | Requirement | Status | Where | Tests | Limits |
@@ -11,15 +11,18 @@
 | Camera and depth order | IMPLEMENTED | `src/game` | Checked by eye | |
 | Switches and doors | TESTED | `src/core/sim.ts` | Unit, browser | |
 | Echo record and replay | TESTED | `src/core/sim.ts` | Unit, browser, cross-engine | |
-| Level format and validation | TESTED | `src/core/level.ts` | Unit | Plates and doors only |
+| Level format and validation | TESTED | `src/core/level.ts` | Unit | |
+| Hazards (drone) | TESTED | `src/core/level.ts`, `sim.ts` | Unit, browser | One type |
+| Death and restart | TESTED | `src/core/sim.ts` | Unit, browser | No checkpoints |
+| Hints and exit marker | TESTED | `src/app/session.ts`, `src/game`, `src/ui` | Browser (hints); marker checked by eye | |
 | Replay verification | TESTED | `src/core/replay.ts` | Unit | No server yet |
 | Keyboard and touch | TESTED | `src/input`, `src/ui` | Browser | Emulated touch |
 | Gamepad | IMPLEMENTED | `src/input` | None | No hardware |
 | English, Arabic, RTL | IN PROGRESS | `src/ui` | Browser | HUD only; Arabic needs a native review |
 | Freeze, Rewind, Dash | NOT STARTED | Design in GAMEPLAY_SYSTEMS | | |
-| Hazards, checkpoints, scoring | NOT STARTED | | | |
+| Checkpoints, scoring | NOT STARTED | | | |
 | 18 screens, audio, effects | NOT STARTED | | | |
-| 5 worlds, 50 levels, story | NOT STARTED | Outline in GDD | | 0 of 50 |
+| 5 worlds, 50 levels, story | IN PROGRESS | `src/levels`, outline in GDD | Stored solution | 1 of 50 |
 | Progression, saves, difficulty | NOT STARTED | | | |
 | Accounts, cloud saves, leaderboards | NOT STARTED | Design in MULTIPLAYER | | |
 | Live multiplayer | NOT STARTED | Design in MULTIPLAYER | | Hosting |
