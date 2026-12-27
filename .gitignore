@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.godot/
+poc/godot/build/
+poc/godot/shared/
+test-results/
+playwright-report/
+*.log
+.env*

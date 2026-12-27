@@ -1,0 +1,60 @@
+{
+  "phaser": {
+    "load": {
+      "fast": {
+        "readyMs": 234,
+        "kb": 411,
+        "errors": []
+      },
+      "10Mbps_cpu4x": {
+        "readyMs": 1190,
+        "kb": 411,
+        "errors": []
+      }
+    },
+    "bench": {
+      "1": {
+        "fps": 60,
+        "p95ms": 17
+      },
+      "1000": {
+        "fps": 32.9,
+        "p95ms": 41.2
+      },
+      "4000": {
+        "fps": 13.8,
+        "p95ms": 82.9
+      }
+    },
+    "rendererRssMb": 149
+  },
+  "godot": {
+    "load": {
+      "fast": {
+        "readyMs": 2484,
+        "kb": 9532,
+        "errors": []
+      },
+      "10Mbps_cpu4x": {
+        "readyMs": 13892,
+        "kb": 9532,
+        "errors": []
+      }
+    },
+    "bench": {
+      "1": {
+        "fps": 59.4,
+        "p95ms": 20.7
+      },
+      "1000": {
+        "fps": 36.4,
+        "p95ms": 36.3
+      },
+      "4000": {
+        "fps": 14.6,
+        "p95ms": 91.5
+      }
+    },
+    "rendererRssMb": 267
+  }
+}
